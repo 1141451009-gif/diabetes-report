@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第 12 組｜糖尿病狀態判定系統 — 最終版公式檢查與工作交接報告</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#0f4c81',
+                            teal: '#0d9488',
+                            light: '#f8fafc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 列印樣式優化 */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-full-width {
+                margin-left: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+            .card-print {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                margin-bottom: 1.5rem !important;
+            }
+            .hero-print {
+                background: #0f4c81 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                color: #ffffff !important;
+            }
+        }
+
+        /* 欄位代碼等寬徽章樣式 */
+        .col-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            font-weight: 600;
+            background-color: #e0f2fe;
+            color: #0f4c81;
+            border: 1px solid #bae6fd;
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.375rem;
+            white-space: nowrap;
+        }
+        .col-badge-teal {
+            background-color: #ccfbf1;
+            color: #0f766e;
+            border-color: #99f6e4;
+        }
+
+        /* 側邊導覽列啟動狀態 */
+        .nav-link.active {
+            background-color: #e0f2fe;
+            color: #0f4c81;
+            font-weight: 600;
+            border-left: 4px solid #0d9488;
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased selection:bg-[#0d9488] selection:text-white">
+
+    <!-- 手機版頂部導覽列 -->
+    <header class="no-print lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+        <div class="flex items-center space-x-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0f4c81] text-white font-bold text-sm">12</span>
+            <span class="font-bold text-[#0f4c81] text-sm truncate">糖尿病狀態判定系統報告</span>
+        </div>
+        <div class="flex items-center space-x-2">
+            <button onclick="window.print()" class="p-2 text-slate-600 hover:text-[#0f4c81] rounded-lg hover:bg-slate-100 transition" title="列印 / 另存 PDF">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            </button>
+            <button id="mobile-menu-btn" class="p-2 text-slate-600 hover:text-[#0f4c81] rounded-lg hover:bg-slate-100 transition" aria-label="開啟選單">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- 手機版下拉選單 -->
+    <div id="mobile-menu" class="no-print hidden lg:hidden fixed inset-x-0 top-[60px] z-30 bg-white border-b border-slate-200 shadow-lg max-h-[80vh] overflow-y-auto">
+        <nav class="p-3 space-y-1">
+            <a href="#section-1" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">一、報告摘要</a>
+            <a href="#section-2" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">二、個人工作職責與分工</a>
+            <a href="#section-3" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">三、主要實作內容</a>
+            <a href="#section-4" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">四、測試與除錯過程</a>
+            <a href="#section-5" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">五、最終工作簿檢查與交接重點</a>
+            <a href="#section-6" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">六、交付內容與使用限制</a>
+            <a href="#section-7" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">七、個人工作心得</a>
+            <a href="#section-8" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100">八、結論</a>
+        </nav>
+    </div>
+
+    <div class="flex min-h-screen">
+        <!-- 桌機版固定側邊導覽列 -->
+        <aside class="no-print hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 shadow-sm z-20">
+            <div class="p-6 border-b border-slate-100 bg-gradient-to-br from-[#0f4c81] to-[#135c9c] text-white">
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="px-2 py-0.5 text-xs font-semibold bg-white/20 rounded-md backdrop-blur-sm">第 12 組</span>
+                    <span class="text-xs text-sky-100">期末專題報告</span>
+                </div>
+                <h2 class="font-bold text-lg leading-snug">糖尿病狀態判定系統</h2>
+                <p class="text-xs text-sky-200 mt-1">最終版公式檢查與工作交接</p>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-4 space-y-1" id="sidebar-nav">
+                <p class="px-3 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">報告章節</p>
+                <a href="#section-1" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">一、報告摘要</a>
+                <a href="#section-2" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">二、個人工作職責與分工</a>
+                <a href="#section-3" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">三、主要實作內容</a>
+                <div class="pl-6 space-y-0.5 text-xs text-slate-500">
+                    <a href="#sub-3-1" class="block py-1 hover:text-[#0d9488] transition">3.1 檢驗門檻判斷</a>
+                    <a href="#sub-3-2" class="block py-1 hover:text-[#0d9488] transition">3.2 初測與複驗整合</a>
+                    <a href="#sub-3-3" class="block py-1 hover:text-[#0d9488] transition">3.3 資料有效性與防呆</a>
+                    <a href="#sub-3-4" class="block py-1 hover:text-[#0d9488] transition">3.4 糖尿病前期判斷與整合</a>
+                    <a href="#sub-3-5" class="block py-1 hover:text-[#0d9488] transition">3.5 診斷確認與特殊情況</a>
+                </div>
+                <a href="#section-4" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">四、測試與除錯過程</a>
+                <a href="#section-5" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">五、最終工作簿檢查與交接重點</a>
+                <a href="#section-6" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">六、交付內容與使用限制</a>
+                <a href="#section-7" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">七、個人工作心得</a>
+                <a href="#section-8" class="nav-link block px-3 py-2.5 rounded-r-lg text-sm text-slate-600 hover:bg-slate-50 hover:text-[#0f4c81] transition-all border-l-4 border-transparent">八、結論</a>
+            </nav>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50">
+                <button onclick="window.print()" class="w-full flex items-center justify-center space-x-2 bg-[#0f4c81] hover:bg-[#0d3b66] text-white font-medium py-2.5 px-4 rounded-xl shadow-sm transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    <span>列印 / 另存 PDF</span>
+                </button>
+                <p class="text-center text-[11px] text-slate-400 mt-2">陳禹涵｜1141451041</p>
+            </div>
+        </aside>
+
+        <!-- 主內容區域 -->
+        <main class="flex-1 lg:ml-72 print-full-width">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-10 space-y-8">
+
+                <!-- 頂部 Hero 橫幅 -->
+                <header class="hero-print relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f4c81] via-[#105a94] to-[#0d9488] text-white shadow-lg p-6 sm:p-10">
+                    <!-- 背景裝飾 -->
+                    <div class="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 rounded-full bg-white/5 blur-2xl pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-0 -mb-12 -ml-12 w-48 h-48 rounded-full bg-teal-300/10 blur-xl pointer-events-none"></div>
+
+                    <div class="relative z-10">
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-white/20 backdrop-blur-sm border border-white/20">
+                                第 12 組｜期末專題
+                            </span>
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal-400/20 border border-teal-300/30 text-teal-50">
+                                運算思維與程式設計
+                            </span>
+                        </div>
+
+                        <h1 class="text-2xl sm:text-4xl font-bold tracking-tight mb-2">
+                            糖尿病狀態判定系統
+                        </h1>
+                        <p class="text-base sm:text-xl text-sky-100 font-medium mb-6">
+                            最終版公式檢查與工作交接報告
+                        </p>
+
+                        <!-- 醒目數據徽章 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <div class="flex items-center space-x-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-emerald-400/20 flex items-center justify-center text-emerald-200">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-sky-200 font-medium">最終資料比對紀錄</div>
+                                    <div class="text-lg sm:text-xl font-bold text-white">200 筆一致 / 0 筆不一致</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center space-x-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4">
+                                <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-sky-400/20 flex items-center justify-center text-sky-200">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-sky-200 font-medium">公式與邏輯測試</div>
+                                    <div class="text-lg sm:text-xl font-bold text-white">185 項測試成功</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 基本資訊表 -->
+                        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl overflow-hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/15 text-sm">
+                                <div class="p-4 space-y-2.5">
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">課程／專題</span>
+                                        <span class="font-medium text-white sm:text-right">運算思維與程式設計－糖尿病狀態判定系統</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">組別</span>
+                                        <span class="font-medium text-white">第 12 組</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">負責工作</span>
+                                        <span class="font-medium text-white sm:text-right">Excel 程式實作、公式除錯、測試與交接整理</span>
+                                    </div>
+                                </div>
+                                <div class="p-4 space-y-2.5">
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">負責人（組員 B）</span>
+                                        <span class="font-semibold text-white">陳禹涵｜<span class="font-mono">1141451041</span></span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">接收人（組員 A）</span>
+                                        <span class="font-medium text-white">余柏均（依專案對話紀錄）</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:justify-between gap-1">
+                                        <span class="text-sky-200">最終比對紀錄</span>
+                                        <span class="font-semibold text-emerald-200">200 筆一致、0 筆不一致</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- 一、報告摘要 -->
+                <section id="section-1" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">一</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">報告摘要</h2>
+                    </div>
+
+                    <p class="text-slate-700 leading-relaxed mb-6">
+                        本報告整理第12組糖尿病狀態判定系統中，組員 B 所負責的 Excel 程式實作與除錯工作。工作內容包含檢驗門檻公式、初測與複驗整合、資料有效性檢查、糖尿病前期範圍判斷、診斷條件整合、測試案例驗證及最終工作簿交接。
+                    </p>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3 whitespace-nowrap w-1/3">成果項目</th>
+                                    <th class="px-4 py-3">紀錄</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">公式與邏輯測試</td>
+                                    <td class="px-4 py-3.5 text-slate-700">對話中回報累計 <span class="font-mono font-semibold text-[#0d9488] bg-teal-50 px-2 py-0.5 rounded">185</span> 項測試成功</td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">最終資料比對</td>
+                                    <td class="px-4 py-3.5 text-slate-700">最終版工作簿檢查結果：<span class="font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">200 筆一致</span>、<span class="font-mono font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">0 筆不一致</span></td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">主要交接欄位</td>
+                                    <td class="px-4 py-3.5 text-slate-700">資料有效性、診斷門檻、前期整合、診斷確認、結果比對</td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">仍需確認事項</td>
+                                    <td class="px-4 py-3.5 text-slate-700">一次確認／二次確認文字分類，以及診斷配對規則與正式規格的一致性</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 提示框：185 與 200 不應相加 -->
+                    <div class="flex items-start space-x-3 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-amber-900">
+                        <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <div class="text-sm leading-relaxed">
+                            <span class="font-bold">重要說明：</span>185 項公式測試與 200 筆資料一致性比對屬不同驗證層次，<strong class="underline decoration-amber-400 underline-offset-2">不應相加</strong>。200/200 的比對結果亦不代表所有可能輸入組合均已測試。
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 二、個人工作職責與分工 -->
+                <section id="section-2" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">二</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">個人工作職責與分工</h2>
+                    </div>
+
+                    <p class="text-slate-700 leading-relaxed mb-6">
+                        本專題中，組員 A 主要負責判定規則規劃與整體核對；組員 B（陳禹涵）主要負責將已確認的規則轉換為 Excel 公式，建立欄位間的判斷流程，並透過測試找出公式與資料處理問題。
+                    </p>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3 whitespace-nowrap w-1/4">角色</th>
+                                    <th class="px-4 py-3">主要工作</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800 whitespace-nowrap">組員 A</td>
+                                    <td class="px-4 py-3.5 text-slate-700">規劃判定邏輯、確認診斷與複驗規則、提出抓錯項目、核對整體結果。</td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-[#0d9488] whitespace-nowrap">組員 B－陳禹涵</td>
+                                    <td class="px-4 py-3.5 text-slate-700">撰寫 Excel 公式、建立輔助欄位、處理資料有效性、設計與執行測試、修正公式並整理交接成果。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center">
+                        <span class="w-1.5 h-5 bg-[#0d9488] rounded-full mr-2"></span>
+                        組員 B 的具體責任
+                    </h3>
+                    <ol class="space-y-2.5 text-slate-700 text-sm sm:text-base">
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">1</span>
+                            <span>將 HbA1c、空腹血糖（FPG）、OGTT 及隨機血糖的判定門檻轉換為 Excel 條件公式。</span>
+                        </li>
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">2</span>
+                            <span>建立初測與複驗的結果整合，處理兩次皆達標、結果不一致及資料缺漏等情況。</span>
+                        </li>
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">3</span>
+                            <span>建立有效、未檢測、資料異常等資料狀態，避免空白或文字資料被當成數值 <span class="col-badge">0</span>。</span>
+                        </li>
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">4</span>
+                            <span>建立六項前期範圍判斷及整合公式，並處理資料異常與前期結果並存的情況。</span>
+                        </li>
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">5</span>
+                            <span>檢查診斷確認、待確認、症狀／急症及單次達標等輔助條件。</span>
+                        </li>
+                        <li class="flex items-start space-x-3 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#0f4c81]/10 text-[#0f4c81] font-mono font-bold text-xs flex items-center justify-center mt-0.5">6</span>
+                            <span>依照第三輪抓錯意見逐欄檢查公式，完成測試紀錄及最終檔案交接。</span>
+                        </li>
+                    </ol>
+                </section>
+
+                <!-- 三、主要實作內容 -->
+                <section id="section-3" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20 space-y-8">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">三</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">主要實作內容</h2>
+                    </div>
+
+                    <!-- 3.1 檢驗門檻判斷 -->
+                    <div id="sub-3-1" class="scroll-mt-24">
+                        <h3 class="text-lg font-bold text-slate-800 mb-2 flex items-center">
+                            <span class="font-mono text-[#0d9488] mr-2">3.1</span>檢驗門檻判斷
+                        </h3>
+                        <p class="text-slate-600 text-sm mb-4">將課堂採用的非懷孕成人模擬判定門檻轉換為 Excel 條件判斷。</p>
+                        
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 mb-3">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 whitespace-nowrap">檢驗項目</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">前期範圍</th>
+                                        <th class="px-4 py-3">糖尿病診斷門檻</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5 font-semibold text-slate-800">HbA1c</td>
+                                        <td class="px-4 py-3.5"><span class="font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded">5.7% 至未滿 6.5%</span></td>
+                                        <td class="px-4 py-3.5"><span class="font-mono font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">≥ 6.5%</span></td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5 font-semibold text-slate-800">空腹血漿血糖（FPG）</td>
+                                        <td class="px-4 py-3.5"><span class="font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded">100 至未滿 126 mg/dL</span></td>
+                                        <td class="px-4 py-3.5"><span class="font-mono font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">≥ 126 mg/dL</span></td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5 font-semibold text-slate-800">75g OGTT 兩小時</td>
+                                        <td class="px-4 py-3.5"><span class="font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded">140 至未滿 200 mg/dL</span></td>
+                                        <td class="px-4 py-3.5"><span class="font-mono font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">≥ 200 mg/dL</span></td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5 font-semibold text-slate-800">隨機血漿血糖</td>
+                                        <td class="px-4 py-3.5 text-slate-500">不單獨分類前期</td>
+                                        <td class="px-4 py-3.5"><span class="font-mono font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded">≥ 200 mg/dL</span>，且符合典型症狀或高血糖急症條件</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-slate-500 bg-slate-50 border border-slate-200/60 rounded-lg px-3 py-2">
+                            註記：上述數值為本課堂模擬系統使用的判定門檻；實際診斷與確認方式仍應依正式醫療指引及醫療專業人員評估。
+                        </p>
+                    </div>
+
+                    <!-- 3.2 初測與複驗整合 -->
+                    <div id="sub-3-2" class="scroll-mt-24 pt-2">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="font-mono text-[#0d9488] mr-2">3.2</span>初測與複驗整合
+                        </h3>
+                        <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-slate-700">
+                            <li class="flex items-start space-x-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                <span class="text-[#0d9488] font-bold mt-0.5">•</span>
+                                <span>分別處理 HbA1c、FPG、OGTT 的初測與複驗結果。</span>
+                            </li>
+                            <li class="flex items-start space-x-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                <span class="text-[#0d9488] font-bold mt-0.5">•</span>
+                                <span>兩次皆達門檻時，依系統規則標示達標狀態。</span>
+                            </li>
+                            <li class="flex items-start space-x-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                <span class="text-[#0d9488] font-bold mt-0.5">•</span>
+                                <span>一次達標、一次未達標時，保留待確認狀態，不以平均值取代兩次結果。</span>
+                            </li>
+                            <li class="flex items-start space-x-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                                <span class="text-[#0d9488] font-bold mt-0.5">•</span>
+                                <span>當任一檢驗缺漏或資料異常時，避免將缺漏直接視為未達門檻。</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 3.3 資料有效性與防呆 -->
+                    <div id="sub-3-3" class="scroll-mt-24 pt-2">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="font-mono text-[#0d9488] mr-2">3.3</span>資料有效性與防呆
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 whitespace-nowrap w-1/4">資料狀態</th>
+                                        <th class="px-4 py-3">處理方式</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">未檢測</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">原始檢驗欄位空白時標示未檢測，不以 0 代替。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">資料異常</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">非數字、負數、零值或超出系統設定範圍的資料，列為核對項目。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">有效</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">通過資料有效性檢查後，才進入相應門檻判斷。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="bg-sky-50 border-l-4 border-[#0f4c81] p-4 rounded-r-xl text-sm text-slate-800">
+                            <span class="font-bold text-[#0f4c81]">核心原則：「缺漏不能當成 0」。</span>資料有效性欄位負責先行辨識資料狀態，下游公式再依有效性結果決定是否進行數值比較。
+                        </div>
+                    </div>
+
+                    <!-- 3.4 糖尿病前期判斷與整合 -->
+                    <div id="sub-3-4" class="scroll-mt-24 pt-2">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="font-mono text-[#0d9488] mr-2">3.4</span>糖尿病前期判斷與整合
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 mb-3">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 whitespace-nowrap w-1/4">欄位</th>
+                                        <th class="px-4 py-3">功能</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="col-badge">AP～AR</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">HbA1c、FPG、OGTT 初測的前期範圍判斷。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="col-badge">BC～BE</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">HbA1c、FPG、OGTT 複驗的前期範圍判斷。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3.5"><span class="col-badge col-badge-teal">AS</span></td>
+                                        <td class="px-4 py-3.5 text-slate-700">整合六項前期指標，處理前期結果、未檢測及資料異常。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <span class="col-badge col-badge-teal">AS</span> 欄整合六項前期指標，並依公式優先順序處理未檢測、前期達標與資料異常，讓有效的前期結果可以依專題規則保留供參考。
+                        </p>
+                    </div>
+
+                    <!-- 3.5 診斷確認與特殊情況 -->
+                    <div id="sub-3-5" class="scroll-mt-24 pt-2">
+                        <h3 class="text-lg font-bold text-slate-800 mb-3 flex items-center">
+                            <span class="font-mono text-[#0d9488] mr-2">3.5</span>診斷確認與特殊情況
+                        </h3>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 mb-4">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3 whitespace-nowrap w-24">欄位</th>
+                                        <th class="px-4 py-3">主要功能</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AT</span></td>
+                                        <td class="px-4 py-3 text-slate-700">同一檢測階段中，不同檢驗項目的配對條件。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AU</span></td>
+                                        <td class="px-4 py-3 text-slate-700">初測與複驗跨階段的不同檢驗項目配對條件。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AV</span></td>
+                                        <td class="px-4 py-3 text-slate-700">同一檢驗項目的初測與複驗皆達標。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AW</span></td>
+                                        <td class="px-4 py-3 text-slate-700">隨機血糖達門檻，且有典型高血糖症狀或高血糖急症。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge col-badge-teal">AX</span></td>
+                                        <td class="px-4 py-3 text-slate-700">彙總 <span class="col-badge">AT～AW</span> 的診斷條件。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AY</span></td>
+                                        <td class="px-4 py-3 text-slate-700">初測與複驗結果 1／0 相互矛盾的待確認條件。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">AZ</span></td>
+                                        <td class="px-4 py-3 text-slate-700">隨機血糖達門檻，但未符合 <span class="col-badge">AW</span> 直接確認條件。</td>
+                                    </tr>
+                                    <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                        <td class="px-4 py-3"><span class="col-badge">BB</span></td>
+                                        <td class="px-4 py-3 text-slate-700">任一有效單次檢驗達到診斷門檻的待確認條件。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-start space-x-3 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-amber-900">
+                            <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            <div>
+                                <strong>註：</strong>以上為工作簿欄位的程式功能摘要。<span class="col-badge">AT</span>、<span class="col-badge">AU</span> 等配對方式是否完全符合組員 A 最終確認的正式判定規則，仍應由組員 A 對照專題規格核定。
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 四、測試與除錯過程 -->
+                <section id="section-4" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">四</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">測試與除錯過程</h2>
+                    </div>
+
+                    <p class="text-slate-700 leading-relaxed mb-6">
+                        除公式撰寫外，工作重點亦包括逐欄測試。測試過程中，針對不同門檻、缺漏、資料異常、初複測矛盾及特殊狀態，確認公式是否回傳預期文字或布林值。
+                    </p>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 mb-6">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-[#0f4c81] font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3 whitespace-nowrap">驗證層次</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">結果／紀錄</th>
+                                    <th class="px-4 py-3">說明</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">公式與邏輯測試</td>
+                                    <td class="px-4 py-3.5"><span class="font-mono font-semibold text-[#0d9488] bg-teal-50 px-2 py-0.5 rounded">185 項成功</span></td>
+                                    <td class="px-4 py-3.5 text-slate-700">依使用者在除錯過程中逐次回報的實測紀錄。</td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">最終 200 筆資料比對</td>
+                                    <td class="px-4 py-3.5"><span class="font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">200 一致／0 不一致</span></td>
+                                    <td class="px-4 py-3.5 text-slate-700">依最後版本工作簿當時的 <span class="col-badge">Q</span> 欄比對結果。</td>
+                                </tr>
+                                <tr class="odd:bg-white even:bg-slate-50/50 hover:bg-sky-50/50 transition">
+                                    <td class="px-4 py-3.5 font-semibold text-slate-800">特殊案例檢查</td>
+                                    <td class="px-4 py-3.5"><span class="font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded">持續核對</span></td>
+                                    <td class="px-4 py-3.5 text-slate-700">包含初複測不一致、隨機血糖症狀條件、資料缺漏及資料異常。</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center">
+                        <span class="w-1.5 h-5 bg-[#0d9488] rounded-full mr-2"></span>
+                        除錯時採取的原則
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-700">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+                            <span class="font-mono font-bold text-[#0f4c81] bg-white px-2 py-0.5 rounded shadow-sm">01</span>
+                            <span>先檢查資料有效性，再進行數值門檻比較。</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+                            <span class="font-mono font-bold text-[#0f4c81] bg-white px-2 py-0.5 rounded shadow-sm">02</span>
+                            <span>巢狀 <span class="col-badge">IF</span> 依由外而內、由上而下的順序判斷，第一個成立條件會決定回傳結果。</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+                            <span class="font-mono font-bold text-[#0f4c81] bg-white px-2 py-0.5 rounded shadow-sm">03</span>
+                            <span>保留已通過測試的公式，避免交件前進行非必要的大幅修改。</span>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+                            <span class="font-mono font-bold text-[#0f4c81] bg-white px-2 py-0.5 rounded shadow-sm">04</span>
+                            <span>對於規則本身有歧義的情況，先交由組員 A 確認，不以公式語法正確取代規則核定。</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 五、最終工作簿檢查與交接重點 -->
+                <section id="section-5" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">五</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">最終工作簿檢查與交接重點</h2>
+                    </div>
+
+                    <p class="text-slate-700 leading-relaxed mb-5">
+                        依先前對最終版工作簿的檢查紀錄，<span class="col-badge">N</span> 欄作為預期判定結果、<span class="col-badge">P</span> 欄作為實際公式輸出、<span class="col-badge">Q</span> 欄作為差異比對。當時 <span class="col-badge">Q</span> 欄結果為 200 筆一致、0 筆不一致。
+                    </p>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-5">
+                        <h3 class="font-bold text-amber-900 mb-3 flex items-center text-base">
+                            <svg class="w-5 h-5 mr-2 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            需特別向組員 A 說明與核對的項目
+                        </h3>
+                        <ol class="space-y-3 text-sm text-amber-950 list-decimal list-inside leading-relaxed">
+                            <li><span class="col-badge">N</span> 欄「符合診斷條件」與 <span class="col-badge">P</span> 欄「符合診斷確認條件」存在名稱分類差異；<span class="col-badge">Q</span> 欄以同義名稱方式比對，因此仍顯示 200 筆一致。</li>
+                            <li>需確認一次確認與二次確認的名稱是否應在 <span class="col-badge">P</span> 欄明確區分，避免只靠 <span class="col-badge">Q</span> 欄同義對照掩蓋分類差異。</li>
+                            <li><span class="col-badge">AT</span>、<span class="col-badge">AU</span>、<span class="col-badge">AV</span>、<span class="col-badge">AW</span> 的診斷配對規則，仍需與組員 A 確認的最終規格逐項核對。</li>
+                            <li>懷孕狀態空白、未知或非法文字，以及症狀／急症欄位的未知或非法輸入，應納入最終例外情境核對。</li>
+                        </ol>
+                    </div>
+                </section>
+
+                <!-- 六、交付內容與使用限制 -->
+                <section id="section-6" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">六</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">交付內容與使用限制</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base mb-3 flex items-center">
+                                <span class="w-1.5 h-5 bg-[#0d9488] rounded-full mr-2"></span>
+                                交付清單
+                            </h3>
+                            <ul class="space-y-2.5 text-sm text-slate-700">
+                                <li class="flex items-center space-x-2.5 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-100">
+                                    <svg class="w-4 h-4 text-[#0d9488] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>1. 最終版 Excel 工作簿。</span>
+                                </li>
+                                <li class="flex items-center space-x-2.5 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-100">
+                                    <svg class="w-4 h-4 text-[#0d9488] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>2. 第三輪抓錯註解及公式測試紀錄。</span>
+                                </li>
+                                <li class="flex items-center space-x-2.5 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-100">
+                                    <svg class="w-4 h-4 text-[#0d9488] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>3. 本份最終交接報告。</span>
+                                </li>
+                                <li class="flex items-center space-x-2.5 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-100">
+                                    <svg class="w-4 h-4 text-[#0d9488] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                    <span>4. 必要時附上欄位分工、判定門檻及尚待確認事項。</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- 醫療免責聲明提示框 -->
+                        <div class="bg-rose-50 border border-rose-200 border-l-4 border-l-rose-500 rounded-r-xl p-5 flex flex-col justify-center">
+                            <h3 class="font-bold text-rose-900 mb-2 flex items-center text-sm uppercase tracking-wide">
+                                <svg class="w-5 h-5 mr-1.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                使用限制與醫療免責聲明
+                            </h3>
+                            <p class="text-sm text-rose-950 leading-relaxed">
+                                本系統為課堂專題使用的模擬判定工具，測試資料屬虛構資料，<strong>不應用於個人醫療診斷、治療或健康決策</strong>。懷孕者不適用本報告所述的一般成人判定流程；實際檢驗結果應由醫療專業人員依完整情況判讀。
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 七、個人工作心得 -->
+                <section id="section-7" class="card-print bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-5 pb-3 border-b border-slate-100">
+                        <span class="w-8 h-8 rounded-lg bg-[#0f4c81] text-white flex items-center justify-center font-bold text-sm">七</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-[#0f4c81]">個人工作心得</h2>
+                    </div>
+
+                    <div class="space-y-4 text-slate-700 leading-relaxed text-sm sm:text-base">
+                        <p>
+                            透過本次專題，我將 Excel 函數從單純的資料計算，應用到多條件的判斷系統。從最初撰寫 IF、AND、OR 公式，到後續處理初測與複驗、資料有效性、巢狀 IF 優先順序及跨欄位整合，我逐漸理解程式實作不只是讓公式能夠運算，更重要的是確保不同輸入情境都能得到符合規則的結果。
+                        </p>
+                        <p>
+                            在第三輪抓錯過程中，我學會先拆解問題、確認資料狀態，再追查公式引用與條件順序，並透過測試案例驗證修正結果。此外，與組員 A 反覆核對規則，也讓我體會到系統開發需要程式實作與需求確認相互配合。
+                        </p>
+                        <p class="bg-teal-50/70 border border-teal-100 rounded-xl p-4 text-teal-950">
+                            這次專題最大的收穫，是提升了 Excel 條件函數的應用能力、公式除錯能力、測試思維及團隊協作能力，也讓我更了解如何將實際問題轉換成可執行、可檢查的程式邏輯。
+                        </p>
+                    </div>
+                </section>
+
+                <!-- 八、結論 -->
+                <section id="section-8" class="card-print bg-gradient-to-br from-slate-800 to-[#0f4c81] text-white rounded-2xl shadow-md p-6 sm:p-8 scroll-mt-20">
+                    <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-white/15">
+                        <span class="w-8 h-8 rounded-lg bg-[#0d9488] text-white flex items-center justify-center font-bold text-sm">八</span>
+                        <h2 class="text-xl sm:text-2xl font-bold">結論</h2>
+                    </div>
+                    <p class="text-slate-100 leading-relaxed text-sm sm:text-base">
+                        組員 B 的工作核心為 Excel 程式實作、公式除錯、資料防呆與測試驗證。本次完成多項檢驗門檻、初複測整合、前期範圍與診斷條件公式，並依紀錄完成 <strong class="text-teal-300 font-mono">185</strong> 項公式測試及最終版 <strong class="text-emerald-300 font-mono">200</strong> 筆資料一致性比對。最終成果已整理交接；診斷配對規則及一次／二次確認的結果名稱，仍保留由組員 A 依正式規格核定。
+                    </p>
+                </section>
+
+                <!-- 頁尾 -->
+                <footer class="text-center text-xs text-slate-400 py-6 border-t border-slate-200/60">
+                    <p>第 12 組｜運算思維與程式設計－糖尿病狀態判定系統　最終版公式檢查與工作交接報告</p>
+                    <p class="mt-1">負責人（組員 B）：陳禹涵（1141451041）｜接收人（組員 A）：余柏均</p>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- 互動腳本：手機選單與捲動高亮 (Scroll Spy) -->
+    <script>
+        // 手機版選單切換
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 捲動高亮 (Scroll Spy)
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('#sidebar-nav .nav-link');
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '-20% 0px -65% 0px',
+            threshold: 0
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
